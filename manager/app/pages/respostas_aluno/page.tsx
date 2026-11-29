@@ -207,7 +207,7 @@ export default function RespostasAluno() {
                                                             return <span key={alt.id}><br /> * 
                                                                 <span dangerouslySetInnerHTML={{ __html: ajustaImagens(API, alt.descricao) }} />
                                                                 {alt.certa ? "(CERTA)" : ""} 
-                                                                {alt.id == resposta.resposta ? "(ASSINALADA)" : ""}
+                                                                {String(alt.id) === String(resposta.resposta) ? "(ASSINALADA)" : ""}
                                                                 </span>
                                                         })};
                                                     </span>

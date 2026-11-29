@@ -7,7 +7,16 @@ import Menu from "../../components/Menu";
 const API = "http://localhost:4999";
 
 type Assunto = { id: number; nome: string };
-type Questao = { id: number; enunciado: string; autor?: string };
+type Alternativa = { id: number; descricao: string; certa?: boolean | string };
+type Questao = {
+  id: number;
+  enunciado: string;
+  autor?: string;
+  type?: string;
+  alternativas?: Alternativa[];
+  resposta?: string;
+  lacunas?: string;
+};
 
 export default function AssuntoQuestaoPage() {
   const [assuntos, setAssuntos] = useState<Assunto[]>([]);
@@ -185,7 +194,7 @@ export default function AssuntoQuestaoPage() {
                 {q.type === "multiplaescolha" && q.alternativas && (
                   <div>
                     <span className="inline-block bg-yellow-100 border border-yellow-400 text-yellow-800 px-3 py-1 rounded font-semibold">
-                      {q.alternativas.map((a: any) => (
+                      {q.alternativas.map((a) => (
                         <div key={a.id}>
                           {a.certa && <span>===&gt;</span>} {a.descricao}
                           <br />
