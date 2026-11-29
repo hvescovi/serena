@@ -83,7 +83,8 @@ ANTONIO HENRIQUE ROHLING FROEHNER,rf.antonio2007@gmail.com,|g:optweb-301-2025|`
         setMessage(msg);
       }
     } catch (err) {
-      setError(err.message || "Erro desconhecido");
+      // o backend separa as linhas do relatório com ";"
+      setError((err.message || "Erro desconhecido").replaceAll(";", "\n"));
     }
   };
 
@@ -180,7 +181,7 @@ YAGO SCHUMANN VRONSKI202530816132
         </button>
       </form>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p style={{ color: "red", whiteSpace: "pre-line" }}>{error}</p>}
 
       <textarea
         value={message}

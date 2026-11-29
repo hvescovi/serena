@@ -17,8 +17,12 @@ export default function QuestionsListaBatchCRUD() {
 
   // Fetch listas and all questions
   useEffect(() => {
-    staffApi.get("/lista").then(res => setListas(res.data.details));
-    staffApi.get("/question").then(res => setQuestions(res.data.details));
+    staffApi.get("/lista")
+      .then(res => setListas(res.data.details))
+      .catch(error => console.error("Error fetching listas:", error));
+    staffApi.get("/question")
+      .then(res => setQuestions(res.data.details))
+      .catch(error => console.error("Error fetching questions:", error));
   }, []);
 
   // Fetch questions assigned to selected lista
@@ -30,13 +34,15 @@ export default function QuestionsListaBatchCRUD() {
       setSelectedQuestionsToRemove(new Set());
       return;
     }
-    staffApi.get(`/lista/${selectedLista}/questoes`).then(res => {
-      setListaQuestions(res.data.details);
-      const assignedIds = new Set(res.data.details.map(q => q.id));
-      setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
-      setSelectedQuestionsToAdd(new Set());
-      setSelectedQuestionsToRemove(new Set());
-    });
+    staffApi.get(`/lista/${selectedLista}/questoes`)
+      .then(res => {
+        setListaQuestions(res.data.details);
+        const assignedIds = new Set(res.data.details.map(q => q.id));
+        setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
+        setSelectedQuestionsToAdd(new Set());
+        setSelectedQuestionsToRemove(new Set());
+      })
+      .catch(error => console.error("Error fetching lista questions:", error));
   }, [selectedLista, questions]);
 
   // Handle checkbox for adding questions

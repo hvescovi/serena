@@ -40,8 +40,12 @@ export default function Circles() {
 
   // Fetch circles
   const fetchCircles = async () => {
-    const res = await staffApi.get("/list/Circulo");
-    setCircles(res.data.details);
+    try {
+      const res = await staffApi.get("/list/Circulo");
+      setCircles(res.data.details);
+    } catch (error) {
+      console.error("Erro ao carregar círculos:", error);
+    }
   };
 
   useEffect(() => {

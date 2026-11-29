@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Menu from "../../components/Menu";
 import { ajustaImagens } from "../../scripts/utils";
-import { getStaffUrl, staffApi } from "@/app/lib/api";
+import { getStaffUrl, isApiError, staffApi } from "@/app/lib/api";
 
 interface Resposta {
     id: number;
@@ -60,7 +60,7 @@ export default function RespostasAluno() {
             setRespondentes(res.data.details || []);
         } catch (error) {
             console.error("Error fetching respondentes:", error);
-            setError("Erro ao buscar respondentes");
+            setError(isApiError(error) ? error.message : "Erro ao buscar respondentes");
         }
     };
 
@@ -78,7 +78,7 @@ export default function RespostasAluno() {
             }
         } catch (error) {
             console.error("Error fetching respostas:", error);
-            setError("Erro ao buscar respostas do aluno");
+            setError(isApiError(error) ? error.message : "Erro ao buscar respostas do aluno");
             setRespostas([]);
         } finally {
             setLoading(false);

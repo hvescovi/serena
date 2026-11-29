@@ -19,8 +19,12 @@ export default function QuestionsCircleBatchCRUD() {
 
   // Fetch circles and all questions
   useEffect(() => {
-    staffApi.get("/circle").then(res => setCircles(res.data.details));
-    staffApi.get("/question").then(res => setQuestions(res.data.details));
+    staffApi.get("/circle")
+      .then(res => setCircles(res.data.details))
+      .catch(error => console.error("Error fetching circles:", error));
+    staffApi.get("/question")
+      .then(res => setQuestions(res.data.details))
+      .catch(error => console.error("Error fetching questions:", error));
   }, []);
 
   // Fetch answer statistics for questions with numeric scores
@@ -66,13 +70,15 @@ export default function QuestionsCircleBatchCRUD() {
       setSelectedQuestionsToRemove(new Set());
       return;
     }
-    staffApi.get(`/questions_circle/${selectedCircle}`).then(res => {
-      setCircleQuestions(res.data.details);
-      const assignedIds = new Set(res.data.details.map(q => q.id));
-      setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
-      setSelectedQuestionsToAdd(new Set());
-      setSelectedQuestionsToRemove(new Set());
-    });
+    staffApi.get(`/questions_circle/${selectedCircle}`)
+      .then(res => {
+        setCircleQuestions(res.data.details);
+        const assignedIds = new Set(res.data.details.map(q => q.id));
+        setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
+        setSelectedQuestionsToAdd(new Set());
+        setSelectedQuestionsToRemove(new Set());
+      })
+      .catch(error => console.error("Error fetching circle questions:", error));
   }, [selectedCircle, questions]);
 
   // Handle checkbox for adding questions

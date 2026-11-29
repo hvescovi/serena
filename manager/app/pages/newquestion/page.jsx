@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Menu from "../../components/Menu";
 import { Editor } from 'primereact/editor';
 import { ajustaImagens } from "../../scripts/utils";
-import { getStaffUrl, staffApi } from "@/app/lib/api";
+import { getStaffUrl, isApiError, staffApi } from "@/app/lib/api";
 
 export default function Questions() {
   const [questions, setQuestions] = useState([]);
@@ -55,14 +55,20 @@ export default function Questions() {
 
   // Fetch questions, circles and assuntos
   useEffect(() => {
-    staffApi.get("/question").then(res => {
-      const questoes = res.data.details;
-      setQuestions(questoes);
-      // Fetch assuntos for cada questão
-      questoes.forEach(q => fetchAssuntosForQuestion(q.id));
-    });
-    staffApi.get("/circle").then(res => setCircles(res.data.details));
-    staffApi.get("/assuntos").then(res => setAssuntos(res.data.details || []));
+    staffApi.get("/question")
+      .then(res => {
+        const questoes = res.data.details;
+        setQuestions(questoes);
+        // Fetch assuntos for cada questão
+        questoes.forEach(q => fetchAssuntosForQuestion(q.id));
+      })
+      .catch(error => console.error("Erro ao carregar questões:", error));
+    staffApi.get("/circle")
+      .then(res => setCircles(res.data.details))
+      .catch(error => console.error("Erro ao carregar círculos:", error));
+    staffApi.get("/assuntos")
+      .then(res => setAssuntos(res.data.details || []))
+      .catch(error => console.error("Erro ao carregar assuntos:", error));
   }, []);
 
   // Add a new question
@@ -145,7 +151,11 @@ export default function Questions() {
         alert(res.data.message + ":" + res.data.details);
       }
     } catch (error) {
-      alert("Erro: ocorreu algum erro na leitura dos dados, verifique o backend");
+      if (isApiError(error) && error.responseData) {
+        alert("error:" + error.message);
+      } else {
+        alert("Erro: ocorreu algum erro na leitura dos dados, verifique o backend");
+      }
     }
   };
 

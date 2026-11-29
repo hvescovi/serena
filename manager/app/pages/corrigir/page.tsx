@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Menu from "../../components/Menu";
-import { getStaffUrl, staffApi } from "@/app/lib/api";
+import { getStaffUrl, isApiError, staffApi } from "@/app/lib/api";
 
 function adjustImageUrls(html: string) {
   return html.replace(/<img\s+src=/gi, `<img src="${getStaffUrl()}/imagem/`);
@@ -31,7 +31,9 @@ export default function CorrigirPage() {
           setError(result.data?.details || "Não foi possível obter o círculo ativo.");
         }
       } catch (err) {
-        setError("Erro ao obter o círculo ativo do backend.");
+        setError(
+          isApiError(err) ? err.message : "Erro ao obter o círculo ativo do backend."
+        );
       } finally {
         setLoading(false);
       }
@@ -58,7 +60,9 @@ export default function CorrigirPage() {
         setResponses(result.data.details || []);
       }
     } catch (err) {
-      setError("Erro ao carregar as respostas. Verifique o backend.");
+      setError(
+        isApiError(err) ? err.message : "Erro ao carregar as respostas. Verifique o backend."
+      );
     } finally {
       setLoading(false);
     }
@@ -77,7 +81,9 @@ export default function CorrigirPage() {
         setMessage(result.data.details || "Sugestões geradas com sucesso.");
       }
     } catch (err) {
-      setError("Erro ao gerar sugestões. Verifique o backend.");
+      setError(
+        isApiError(err) ? err.message : "Erro ao gerar sugestões. Verifique o backend."
+      );
     } finally {
       setLoading(false);
     }
@@ -101,7 +107,9 @@ export default function CorrigirPage() {
         setMessage("Pontuação enviada com sucesso.");
       }
     } catch (err) {
-      setError("Erro ao enviar a pontuação. Verifique o backend.");
+      setError(
+        isApiError(err) ? err.message : "Erro ao enviar a pontuação. Verifique o backend."
+      );
     }
   };
 
