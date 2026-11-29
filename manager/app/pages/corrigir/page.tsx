@@ -2,11 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Menu from "../../components/Menu";
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
 import { getStaffUrl, isApiError, staffApi } from "@/app/lib/api";
-
-function adjustImageUrls(html: string) {
-  return html.replace(/<img\s+src=/gi, `<img src="${getStaffUrl()}/imagem/`);
-}
 
 export default function CorrigirPage() {
   const [backendUrl, setBackendUrl] = useState<string>("");
@@ -138,9 +135,10 @@ export default function CorrigirPage() {
       <div key={resp.id} className="rounded-xl border border-slate-300 bg-white p-4 shadow-sm">
         <div className="mb-3">
           <div className="text-sm text-slate-500">Resposta #{resp.id} — Tipo: {resp.questao?.type || "-"}</div>
-          <div
+          <HtmlEnunciado
+            as="div"
             className="mt-2 rounded bg-slate-50 p-4 text-slate-900"
-            dangerouslySetInnerHTML={{ __html: adjustImageUrls(questionHtml) }}
+            html={questionHtml}
           />
         </div>
 

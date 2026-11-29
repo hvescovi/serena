@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Menu from "../../components/Menu";
 import { Editor } from 'primereact/editor';
-import { ajustaImagens } from "../../scripts/utils";
-import { getStaffUrl, isApiError, staffApi } from "@/app/lib/api";
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
+import { isApiError, staffApi } from "@/app/lib/api";
 
 export default function Questions() {
   const [questions, setQuestions] = useState([]);
@@ -351,7 +351,7 @@ export default function Questions() {
               {q.id})
               {q.ativa == "0" ? "<span className=\"text-blue\">(INATIVA)</span>" : ""}
 
-                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), q.enunciado) }} /> ({q.type})
+                <HtmlEnunciado html={q.enunciado} marcarQuestaoAntiga /> ({q.type})
               
 
             </span>

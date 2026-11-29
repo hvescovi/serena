@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Menu from "../../components/Menu";
-import { ajustaImagens } from "../../scripts/utils";
-import { getStaffUrl, isApiError, staffApi } from "@/app/lib/api";
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
+import { isApiError, staffApi } from "@/app/lib/api";
 
 interface Resposta {
     id: number;
@@ -193,7 +193,7 @@ export default function RespostasAluno() {
                                             </td>
                                             <td className="px-6 py-4 text-sm text-gray-800 min-w-64 max-w-lg overflow-hidden text-ellipsis">
 
-                                                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), resposta.questao.enunciado) }} /> 
+                                                <HtmlEnunciado html={resposta.questao.enunciado} marcarQuestaoAntiga /> 
                                                 ({resposta.questao.type}) ({resposta.id})(Q{resposta.questao_id})
                                             </td>
                                             <td className="px-6 py-4 text-sm text-gray-800 max-w-xs overflow-hidden text-ellipsis">
@@ -203,7 +203,7 @@ export default function RespostasAluno() {
                                                     <span>
                                                         {resposta.questao.alternativas.map((alt) => {
                                                             return <span key={alt.id}><br /> * 
-                                                                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), alt.descricao) }} />
+                                                                <HtmlEnunciado html={alt.descricao} marcarQuestaoAntiga />
                                                                 {alt.certa ? "(CERTA)" : ""} 
                                                                 {String(alt.id) === String(resposta.resposta) ? "(ASSINALADA)" : ""}
                                                                 </span>

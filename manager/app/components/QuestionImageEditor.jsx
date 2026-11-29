@@ -2,19 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Editor } from "primereact/editor";
-import { imagemUrl, staffApi } from "@/app/lib/api";
+import { staffApi } from "@/app/lib/api";
+import HtmlEnunciado from "./HtmlEnunciado";
 import Menu from "./Menu";
-
-function imageReferencesToUrls(html) {
-  return html.replace(
-    /(<img\b[^>]*?\bsrc\s*=\s*)(?:"([^"]+)"|'([^']+)'|([^\s>]+))/gi,
-    (match, prefix, doubleQuoted, singleQuoted, unquoted) => {
-      const source = doubleQuoted || singleQuoted || unquoted;
-      if (/^(data:|https?:|\/)/i.test(source)) return match;
-      return `${prefix}"${imagemUrl(source)}"`;
-    }
-  );
-}
 
 function getQuestionStatsPath(question) {
   if (question.type === "multiplaescolha") {
@@ -168,9 +158,10 @@ export default function QuestionImageEditor({ imageMode }) {
             {previewFields.has(field) ? "Ocultar preview" : "Mostrar preview"}
           </button>
           {previewFields.has(field) && (
-            <div
+            <HtmlEnunciado
+              as="div"
               className="min-h-12 overflow-auto rounded border bg-white p-3"
-              dangerouslySetInnerHTML={{ __html: imageReferencesToUrls(value || "") }}
+              html={value || ""}
             />
           )}
         </>

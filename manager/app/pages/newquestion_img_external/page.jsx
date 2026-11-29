@@ -2,18 +2,8 @@
 
 import { useRef, useState } from "react";
 import Menu from "../../components/Menu";
-import { imagemUrl, staffApi } from "@/app/lib/api";
-
-function renderExternalImageReferences(html) {
-  return html.replace(
-    /(<img\b[^>]*?\bsrc\s*=\s*)(?:"([^"]+)"|'([^']+)'|([^\s>]+))/gi,
-    (match, prefix, doubleQuoted, singleQuoted, unquoted) => {
-      const source = doubleQuoted || singleQuoted || unquoted;
-      if (/^(data:|https?:|\/)/i.test(source)) return match;
-      return `${prefix}"${imagemUrl(source)}"`;
-    }
-  );
-}
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
+import { staffApi } from "@/app/lib/api";
 
 const initialForm = {
   type: "aberta",
@@ -77,10 +67,6 @@ export default function NewQuestionExternalImagesPage() {
       setSaving(false);
     }
   };
-
-  const preview = (html) => ({
-    __html: renderExternalImageReferences(formatPrompt(html || "")),
-  });
 
   const uploadImage = async () => {
     if (!uploadFile) {
@@ -163,9 +149,10 @@ export default function NewQuestionExternalImagesPage() {
             placeholder={'Enunciado... <img src=figura.png>'}
           />
           <h2 className="font-semibold">Preview do enunciado</h2>
-          <div
+          <HtmlEnunciado
+            as="div"
             className="min-h-12 overflow-auto rounded border bg-white p-3"
-            dangerouslySetInnerHTML={preview(form.enunciado)}
+            html={formatPrompt(form.enunciado || "")}
           />
         </section>
 
@@ -237,11 +224,11 @@ export default function NewQuestionExternalImagesPage() {
                 return (
                   <div key={index}>
                     {correct && <strong>(CERTA) </strong>}
-                    <span dangerouslySetInnerHTML={preview(html)} />
+                    <HtmlEnunciado html={formatPrompt(html || "")} />
                   </div>
                 );
               })
-              : <div dangerouslySetInnerHTML={preview(form.resposta)} />}
+              : <HtmlEnunciado as="div" html={formatPrompt(form.resposta || "")} />}
           </div>
         </section>
 

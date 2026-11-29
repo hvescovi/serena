@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Menu from "../../components/Menu";
-import { ajustaImagens } from "../../scripts/utils";
-import { getStaffUrl, staffApi } from "@/app/lib/api";
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
+import { staffApi } from "@/app/lib/api";
 
 export default function ListaRender() {
   const [listas, setListas] = useState([]);
@@ -126,7 +126,7 @@ export default function ListaRender() {
               </div>
 
               <div className="mb-3 text-gray-800 bg-gray-50 p-3 rounded border-l-4 border-blue-400">
-                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), q.enunciado) }} />
+                <HtmlEnunciado html={q.enunciado} marcarQuestaoAntiga />
               </div>
 
               <button

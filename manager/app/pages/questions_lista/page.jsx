@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Menu from "../../components/Menu";
-import { ajustaImagens } from "../../scripts/utils";
-import { getStaffUrl, staffApi } from "@/app/lib/api";
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
+import { staffApi } from "@/app/lib/api";
 
 export default function QuestionsListaBatchCRUD() {
   const [questions, setQuestions] = useState([]);
@@ -161,7 +161,7 @@ export default function QuestionsListaBatchCRUD() {
                       <span>
                         {q.id})
                         (<b>{q.type}</b>)
-                        <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), q.enunciado) }} />
+                        <HtmlEnunciado html={q.enunciado} marcarQuestaoAntiga />
                       </span>
 
                       {/* details of the question */}
@@ -234,7 +234,7 @@ export default function QuestionsListaBatchCRUD() {
                       <span>
                         {q.id})
                         (<b>{q.type}</b>)
-                        <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), q.enunciado) }} />
+                        <HtmlEnunciado html={q.enunciado} marcarQuestaoAntiga />
                       </span>
 
                       {/* details of the question

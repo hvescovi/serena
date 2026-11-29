@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Menu from "../../components/Menu";
-import { ajustaImagens } from "../../scripts/utils";
-import { getStaffUrl, staffApi } from "@/app/lib/api";
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
+import { staffApi } from "@/app/lib/api";
 
 export default function QuestionsCircleBatchCRUD() {
   const [questions, setQuestions] = useState([]);
@@ -242,7 +242,7 @@ export default function QuestionsCircleBatchCRUD() {
                         <span>
                           {q.id})
                           (<b>{q.type}</b>)
-                          <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), q.enunciado) }} />
+                          <HtmlEnunciado html={q.enunciado} marcarQuestaoAntiga />
                           {renderAnswerStats(q)}
                         </span>
 
@@ -325,7 +325,7 @@ export default function QuestionsCircleBatchCRUD() {
                         <span>
                           {q.id})
                           (<b>{q.type}</b>)
-                          <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), q.enunciado) }} />
+                          <HtmlEnunciado html={q.enunciado} marcarQuestaoAntiga />
                           {renderAnswerStats(q)}
                         </span>
 
