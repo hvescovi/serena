@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
 import { ajustaImagens } from "../../scripts/utils";
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4999";
+import { getStaffUrl, staffApi } from "@/app/lib/api";
 
 export default function ListaRender() {
   const [listas, setListas] = useState([]);
@@ -31,7 +29,7 @@ export default function ListaRender() {
   useEffect(() => {
     const fetchListas = async () => {
       try {
-        const res = await axios.get(`${API}/lista`);
+        const res = await staffApi.get("/lista");
         setListas(res.data.details || []);
         setError("");
       } catch (err) {
@@ -53,7 +51,7 @@ export default function ListaRender() {
     const fetchQuestions = async () => {
       try {
         setIsLoading(true);
-        const res = await axios.get(`${API}/lista/${selectedLista}/questoes`);
+        const res = await staffApi.get(`/lista/${selectedLista}/questoes`);
         setQuestions(res.data.details || []);
         setError("");
       } catch (err) {
@@ -128,7 +126,7 @@ export default function ListaRender() {
               </div>
 
               <div className="mb-3 text-gray-800 bg-gray-50 p-3 rounded border-l-4 border-blue-400">
-                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(API, q.enunciado) }} />
+                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), q.enunciado) }} />
               </div>
 
               <button

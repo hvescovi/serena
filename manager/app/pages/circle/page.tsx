@@ -1,10 +1,8 @@
 "use client"; 
 
 import { useEffect, useState, useRef } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
-
-const API = "http://localhost:4999";
+import { staffApi } from "@/app/lib/api";
 
 interface CircleForm {
   nome: string;
@@ -42,7 +40,7 @@ export default function Circles() {
 
   // Fetch circles
   const fetchCircles = async () => {
-    const res = await axios.get(`${API}/list/Circulo`);
+    const res = await staffApi.get("/list/Circulo");
     setCircles(res.data.details);
   };
 
@@ -52,7 +50,7 @@ export default function Circles() {
 
   // Add new circle
   const addCircle = async () => {
-    await axios.post(`${API}/add/Circulo`, form);
+    await staffApi.post("/add/Circulo", form);
     setForm({
       nome: "",
       data: "",
@@ -79,7 +77,7 @@ export default function Circles() {
 
   // Update circle
   const updateCircle = async () => {
-    await axios.put(`${API}/circle/${editId}`, form);
+    await staffApi.put(`/circle/${editId}`, form);
     setIsEditing(false);
     setEditId(null);
     setForm({
@@ -98,7 +96,7 @@ export default function Circles() {
 
   // Delete circle
   const deleteCircle = async (nome: string) => {
-    await axios.delete(`${API}/delete/Circulo/${nome}`);
+    await staffApi.delete(`/delete/Circulo/${nome}`);
     fetchCircles();
   };
 

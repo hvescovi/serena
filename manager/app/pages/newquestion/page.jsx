@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
 import { Editor } from 'primereact/editor';
 import { ajustaImagens } from "../../scripts/utils";
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4999";
+import { getStaffUrl, staffApi } from "@/app/lib/api";
 
 export default function Questions() {
   const [questions, setQuestions] = useState([]);
@@ -25,7 +23,7 @@ export default function Questions() {
   // Fetch assuntos for a specific question
   const fetchAssuntosForQuestion = async (questionId) => {
     try {
-      const res = await axios.get(`${API}/questao/${questionId}/assuntos`);
+      const res = await staffApi.get(`/questao/${questionId}/assuntos`);
       setAssuntosPerQuestion(prev => ({
         ...prev,
         [questionId]: res.data.details || []
@@ -57,14 +55,14 @@ export default function Questions() {
 
   // Fetch questions, circles and assuntos
   useEffect(() => {
-    axios.get(`${API}/question`).then(res => {
+    staffApi.get("/question").then(res => {
       const questoes = res.data.details;
       setQuestions(questoes);
       // Fetch assuntos for cada questão
       questoes.forEach(q => fetchAssuntosForQuestion(q.id));
     });
-    axios.get(`${API}/circle`).then(res => setCircles(res.data.details));
-    axios.get(`${API}/assuntos`).then(res => setAssuntos(res.data.details || []));
+    staffApi.get("/circle").then(res => setCircles(res.data.details));
+    staffApi.get("/assuntos").then(res => setAssuntos(res.data.details || []));
   }, []);
 
   // Add a new question
@@ -135,13 +133,13 @@ export default function Questions() {
     }
 
     try {
-      const res = await axios.post(`${API}/incluir_questao`, dados, {
+      const res = await staffApi.post("/incluir_questao", dados, {
         headers: { "Content-Type": "application/json" }
       });
       if (res.data.message === "ok") {
         alert("Questão incluída com sucesso!");
         setForm({ enunciado: "", type: "aberta", resposta: "", observacao: "", ativa: "1" });
-        const updated = await axios.get(`${API}/question`);
+        const updated = await staffApi.get("/question");
         setQuestions(updated.data.details);
       } else {
         alert(res.data.message + ":" + res.data.details);
@@ -154,7 +152,7 @@ export default function Questions() {
   // Remove a question
   const removeQuestion = async (id) => {
     if (!window.confirm("Are you sure you want to remove this question?")) return;
-    await axios.delete(`${API}/question/${id}`);
+    await staffApi.delete(`/question/${id}`);
     setQuestions(questions.filter(q => q.id !== id));
   };
 
@@ -179,14 +177,14 @@ export default function Questions() {
     e.preventDefault();
     if (!window.confirm("Atualizar esta questão?")) return;
     try {
-      await axios.put(`${API}/question/${editId}`, editForm, {
+      await staffApi.put(`/question/${editId}`, editForm, {
         headers: { "Content-Type": "application/json" }
       });
       alert("Questão atualizada!");
       setIsEditing(false);
       setEditId(null);
       setEditForm({ enunciado: "", type: "aberta", resposta: "" });
-      const updated = await axios.get(`${API}/question`);
+      const updated = await staffApi.get("/question");
       setQuestions(updated.data.details);
     } catch (error) {
       alert("Erro ao atualizar a questão.");
@@ -204,7 +202,7 @@ export default function Questions() {
   const toggleActive = async (q) => {
     const newStatus = q.ativa == "1" ? "0" : "1";
     try {
-      await axios.put(`${API}/question/${q.id}`, { ...q, ativa: newStatus }, {
+      await staffApi.put(`/question/${q.id}`, { ...q, ativa: newStatus }, {
         headers: { "Content-Type": "application/json" }
       });
       setQuestions(questions.map(quest =>
@@ -222,7 +220,7 @@ export default function Questions() {
       return;
     }
     try {
-      await axios.post(`${API}/assunto/${assuntoId}/questao/${questaoId}`);
+      await staffApi.post(`/assunto/${assuntoId}/questao/${questaoId}`);
       alert("Assunto vinculado com sucesso!");
       setSelectedAssuntoPerQuestion({ ...selectedAssuntoPerQuestion, [questaoId]: "" });
       // Reload assuntos for this question
@@ -343,7 +341,7 @@ export default function Questions() {
               {q.id})
               {q.ativa == "0" ? "<span className=\"text-blue\">(INATIVA)</span>" : ""}
 
-                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(API, q.enunciado) }} /> ({q.type})
+                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), q.enunciado) }} /> ({q.type})
               
 
             </span>

@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
 import { ajustaImagens } from "../../scripts/utils";
-
-const API = "http://localhost:4999";
+import { getStaffUrl, staffApi } from "@/app/lib/api";
 
 interface Resposta {
     id: number;
@@ -58,7 +56,7 @@ export default function RespostasAluno() {
     // Fetch list of respondentes
     const fetchRespondentes = async () => {
         try {
-            const res = await axios.get(`${API}/respondente`);
+            const res = await staffApi.get("/respondente");
             setRespondentes(res.data.details || []);
         } catch (error) {
             console.error("Error fetching respondentes:", error);
@@ -71,7 +69,7 @@ export default function RespostasAluno() {
         setLoading(true);
         setError("");
         try {
-            const res = await axios.get(`${API}/respostas_aluno/${id}`);
+            const res = await staffApi.get(`/respostas_aluno/${id}`);
             if (res.data.message === "ok") {
                 setRespostas(res.data.details || []);
             } else {
@@ -195,7 +193,7 @@ export default function RespostasAluno() {
                                             </td>
                                             <td className="px-6 py-4 text-sm text-gray-800 min-w-64 max-w-lg overflow-hidden text-ellipsis">
 
-                                                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(API, resposta.questao.enunciado) }} /> 
+                                                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), resposta.questao.enunciado) }} /> 
                                                 ({resposta.questao.type}) ({resposta.id})(Q{resposta.questao_id})
                                             </td>
                                             <td className="px-6 py-4 text-sm text-gray-800 max-w-xs overflow-hidden text-ellipsis">
@@ -205,7 +203,7 @@ export default function RespostasAluno() {
                                                     <span>
                                                         {resposta.questao.alternativas.map((alt) => {
                                                             return <span key={alt.id}><br /> * 
-                                                                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(API, alt.descricao) }} />
+                                                                <span dangerouslySetInnerHTML={{ __html: ajustaImagens(getStaffUrl(), alt.descricao) }} />
                                                                 {alt.certa ? "(CERTA)" : ""} 
                                                                 {String(alt.id) === String(resposta.resposta) ? "(ASSINALADA)" : ""}
                                                                 </span>

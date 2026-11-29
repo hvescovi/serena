@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import axios from "axios";
 import Menu from "@/app/components/Menu";
-
-const API = "http://localhost:4999";
+import { staffApi } from "@/app/lib/api";
 
 type Assunto = {
     id: number;
@@ -19,7 +17,7 @@ export default function AssuntosPage() {
 
     const loadAssuntos = async () => {
         try {
-            const res = await axios.get(`${API}/assuntos`);
+            const res = await staffApi.get("/assuntos");
             setAssuntos(res.data.details || []);
         } catch (error) {
             console.error(error);
@@ -41,9 +39,9 @@ export default function AssuntosPage() {
         e.preventDefault();
         try {
             if (editId) {
-                await axios.put(`${API}/assunto/${editId}`, { nome });
+                await staffApi.put(`/assunto/${editId}`, { nome });
             } else {
-                await axios.post(`${API}/assunto`, { nome });
+                await staffApi.post("/assunto", { nome });
             }
             await loadAssuntos();
             reset();
@@ -62,7 +60,7 @@ export default function AssuntosPage() {
     const remove = async (id: number) => {
         if (!confirm("Excluir assunto?")) return;
         try {
-            await axios.delete(`${API}/assunto/${id}`);
+            await staffApi.delete(`/assunto/${id}`);
             await loadAssuntos();
         } catch (error) {
             console.error(error);

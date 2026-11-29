@@ -1,15 +1,10 @@
 "use client";
-import { useState, FormEvent } from "react";
-import axios from "axios";
-import { StudentsCsvToJson, Student } from "../../scripts/utils.tsx";
+import { useState } from "react";
+import { StudentsCsvToJson } from "../../scripts/utils.tsx";
 import Menu from "../../components/Menu";
+import { staffApi } from "@/app/lib/api";
 
 export default function ImportStudents() {
-  // Environment variable
-  let backendIP = "http://localhost:4999";
-  if (process.env.NEXT_PUBLIC_BASE_URL) {
-    backendIP = process.env.NEXT_PUBLIC_BASE_URL;
-  }
 
   // State hooks
   // here we put the default values of some parameters
@@ -68,15 +63,13 @@ ANTONIO HENRIQUE ROHLING FROEHNER,rf.antonio2007@gmail.com,|g:optweb-301-2025|`
           return;
         }
 
-        const response = axios.post(
-          `${backendIP}/incluir_respondentes`,
+        const resp = await staffApi.post(
+          "/incluir_respondentes",
           paraEnviar,
           {
             headers: { "Content-Type": "application/json" },
           }
         );
-
-        const resp = (await response);
         //alert(resp.status);
         //alert(resp.data.result);
         //alert(resp.data.details);

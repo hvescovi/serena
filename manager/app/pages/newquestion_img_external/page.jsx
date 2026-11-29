@@ -1,10 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4999";
+import { imagemUrl, staffApi } from "@/app/lib/api";
 
 function renderExternalImageReferences(html) {
   return html.replace(
@@ -12,7 +10,7 @@ function renderExternalImageReferences(html) {
     (match, prefix, doubleQuoted, singleQuoted, unquoted) => {
       const source = doubleQuoted || singleQuoted || unquoted;
       if (/^(data:|https?:|\/)/i.test(source)) return match;
-      return `${prefix}"${API}/imagem/${encodeURIComponent(source)}"`;
+      return `${prefix}"${imagemUrl(source)}"`;
     }
   );
 }
@@ -63,7 +61,7 @@ export default function NewQuestionExternalImagesPage() {
 
     setSaving(true);
     try {
-      const res = await axios.post(`${API}/incluir_questao`, dados, {
+      const res = await staffApi.post("/incluir_questao", dados, {
         headers: { "Content-Type": "application/json" },
       });
       if (res.data.message !== "ok") {
@@ -99,7 +97,7 @@ export default function NewQuestionExternalImagesPage() {
     formData.append("file", renamedFile);
 
     try {
-      const res = await axios.post(`${API}/upload_imagem`, formData);
+      const res = await staffApi.post("/upload_imagem", formData);
       if (res.data.message !== "ok") {
         throw new Error(res.data.details || "Não foi possível enviar a imagem.");
       }
