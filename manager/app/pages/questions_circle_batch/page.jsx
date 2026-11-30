@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
-import { ajustaImagens } from "../../scripts/utils";
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4999";
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
+import { staffApi } from "@/app/lib/api";
 
 export default function QuestionsCircleBatchCRUD() {
   const [questions, setQuestions] = useState([]);
@@ -21,8 +19,12 @@ export default function QuestionsCircleBatchCRUD() {
 
   // Fetch circles and all questions
   useEffect(() => {
-    axios.get(`${API}/circle`).then(res => setCircles(res.data.details));
-    axios.get(`${API}/question`).then(res => setQuestions(res.data.details));
+    staffApi.get("/circle")
+      .then(res => setCircles(res.data.details))
+      .catch(error => console.error("Error fetching circles:", error));
+    staffApi.get("/question")
+      .then(res => setQuestions(res.data.details))
+      .catch(error => console.error("Error fetching questions:", error));
   }, []);
 
   // Fetch answer statistics for questions with numeric scores
@@ -38,8 +40,8 @@ export default function QuestionsCircleBatchCRUD() {
 
     Promise.all(questionsWithStats.map(async q => {
       try {
-        const res = await axios.get(
-          `${API}/questao/${q.id}/estatisticas_respostas_${
+        const res = await staffApi.get(
+          `/questao/${q.id}/estatisticas_respostas_${
             q.type === "multiplaescolha" ? "multipla_escolha" : "aberta_completar"
           }`
         );
@@ -68,13 +70,15 @@ export default function QuestionsCircleBatchCRUD() {
       setSelectedQuestionsToRemove(new Set());
       return;
     }
-    axios.get(`${API}/questions_circle/${selectedCircle}`).then(res => {
-      setCircleQuestions(res.data.details);
-      const assignedIds = new Set(res.data.details.map(q => q.id));
-      setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
-      setSelectedQuestionsToAdd(new Set());
-      setSelectedQuestionsToRemove(new Set());
-    });
+    staffApi.get(`/questions_circle/${selectedCircle}`)
+      .then(res => {
+        setCircleQuestions(res.data.details);
+        const assignedIds = new Set(res.data.details.map(q => q.id));
+        setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
+        setSelectedQuestionsToAdd(new Set());
+        setSelectedQuestionsToRemove(new Set());
+      })
+      .catch(error => console.error("Error fetching circle questions:", error));
   }, [selectedCircle, questions]);
 
   // Handle checkbox for adding questions
@@ -108,12 +112,12 @@ export default function QuestionsCircleBatchCRUD() {
     try {
       // Send POST requests for all selected questions
       const addPromises = Array.from(selectedQuestionsToAdd).map(qid =>
-        axios.post(`${API}/questions_circle/${qid}/${selectedCircle}`)
+        staffApi.post(`/questions_circle/${qid}/${selectedCircle}`)
       );
       await Promise.all(addPromises);
 
       // Refresh questions in circle
-      const res = await axios.get(`${API}/questions_circle/${selectedCircle}`);
+      const res = await staffApi.get(`/questions_circle/${selectedCircle}`);
       setCircleQuestions(res.data.details);
       const assignedIds = new Set(res.data.details.map(q => q.id));
       setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
@@ -135,12 +139,12 @@ export default function QuestionsCircleBatchCRUD() {
     try {
       // Send DELETE requests for all selected questions
       const removePromises = Array.from(selectedQuestionsToRemove).map(qid =>
-        axios.delete(`${API}/questions_circle/${qid}/${selectedCircle}`)
+        staffApi.delete(`/questions_circle/${qid}/${selectedCircle}`)
       );
       await Promise.all(removePromises);
 
       // Refresh questions in circle
-      const res = await axios.get(`${API}/questions_circle/${selectedCircle}`);
+      const res = await staffApi.get(`/questions_circle/${selectedCircle}`);
       setCircleQuestions(res.data.details);
       const assignedIds = new Set(res.data.details.map(q => q.id));
       setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
@@ -158,7 +162,7 @@ export default function QuestionsCircleBatchCRUD() {
 
     setIsDuplicating(true);
     try {
-      const res = await axios.post(`${API}/question/${questionId}/duplicate`);
+      const res = await staffApi.post(`/question/${questionId}/duplicate`);
       setQuestions(currentQuestions => [...currentQuestions, res.data.details]);
       alert(`Question duplicated successfully. New ID: ${res.data.details.id}`);
     } catch (error) {
@@ -238,7 +242,7 @@ export default function QuestionsCircleBatchCRUD() {
                         <span>
                           {q.id})
                           (<b>{q.type}</b>)
-                          <span dangerouslySetInnerHTML={{ __html: ajustaImagens(API, q.enunciado) }} />
+                          <HtmlEnunciado html={q.enunciado} marcarQuestaoAntiga />
                           {renderAnswerStats(q)}
                         </span>
 
@@ -321,7 +325,7 @@ export default function QuestionsCircleBatchCRUD() {
                         <span>
                           {q.id})
                           (<b>{q.type}</b>)
-                          <span dangerouslySetInnerHTML={{ __html: ajustaImagens(API, q.enunciado) }} />
+                          <HtmlEnunciado html={q.enunciado} marcarQuestaoAntiga />
                           {renderAnswerStats(q)}
                         </span>
 

@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
-
-const API = "http://localhost:4999";
+import { staffApi } from "@/app/lib/api";
 
 type Assunto = { id: number; nome: string };
 type Alternativa = { id: number; descricao: string; certa?: boolean | string };
@@ -29,8 +27,8 @@ export default function AssuntoQuestaoPage() {
   const fetchData = async () => {
     try {
       const [a, q] = await Promise.all([
-        axios.get(`${API}/assuntos`),
-        axios.get(`${API}/question`)
+        staffApi.get("/assuntos"),
+        staffApi.get("/question")
       ]);
       setAssuntos(a.data.details || []);
       setQuestoes(q.data.details || []);
@@ -42,7 +40,7 @@ export default function AssuntoQuestaoPage() {
 
   const fetchQuestoesDoAssunto = async (id: number) => {
     try {
-      const res = await axios.get(`${API}/assunto/${id}/questoes`);
+      const res = await staffApi.get(`/assunto/${id}/questoes`);
       setQuestoesDoAssunto(res.data.details || []);
     } catch (e) {
       console.error(e);
@@ -80,7 +78,7 @@ export default function AssuntoQuestaoPage() {
     }
     try {
       for (const qId of questoesSelecionadas) {
-        await axios.post(`${API}/assunto/${assuntoSelecionado}/questao/${qId}`);
+        await staffApi.post(`/assunto/${assuntoSelecionado}/questao/${qId}`);
       }
       await fetchQuestoesDoAssunto(assuntoSelecionado);
       setQuestoesSelecionadas(new Set());
@@ -94,7 +92,7 @@ export default function AssuntoQuestaoPage() {
   const removeVinculo = async (questaoId: number) => {
     if (!assuntoSelecionado) return;
     try {
-      await axios.delete(`${API}/assunto/${assuntoSelecionado}/questao/${questaoId}`);
+      await staffApi.delete(`/assunto/${assuntoSelecionado}/questao/${questaoId}`);
       await fetchQuestoesDoAssunto(assuntoSelecionado);
       setRefresh((x) => x + 1);
     } catch (e) {

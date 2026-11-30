@@ -1,3 +1,5 @@
+import { reescreverImagensHtml } from "@/app/lib/htmlImages";
+
 export interface Student {
   nome: string;
   email: string;
@@ -13,12 +15,6 @@ export function StudentsCsvToJson(csvString: string): Student[] {
 }
 
 // usado para questões antigas que tem imagem em arquivo externo
-   export function ajustaImagens(API:string, texto:string) {
-    if (texto.includes(".png")) {
-      let url = `${API}/imagem/`;
-      return texto.replace(/<img src=/gi, "(<b>QUESTÃO ANTIGA</b>)<img src=" + url);
-    } else {
-      // new question types don't need adjustment
-      return texto;
-    }
-  }
+export function ajustaImagens(texto: string): string {
+  return reescreverImagensHtml(texto, { marcarQuestaoAntiga: true });
+}

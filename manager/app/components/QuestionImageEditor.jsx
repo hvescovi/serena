@@ -1,22 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import axios from "axios";
 import { Editor } from "primereact/editor";
+import { staffApi } from "@/app/lib/api";
+import HtmlEnunciado from "./HtmlEnunciado";
 import Menu from "./Menu";
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4999";
-
-function imageReferencesToUrls(html) {
-  return html.replace(
-    /(<img\b[^>]*?\bsrc\s*=\s*)(?:"([^"]+)"|'([^']+)'|([^\s>]+))/gi,
-    (match, prefix, doubleQuoted, singleQuoted, unquoted) => {
-      const source = doubleQuoted || singleQuoted || unquoted;
-      if (/^(data:|https?:|\/)/i.test(source)) return match;
-      return `${prefix}"${API}/imagem/${encodeURIComponent(source)}"`;
-    }
-  );
-}
 
 function getQuestionStatsPath(question) {
   if (question.type === "multiplaescolha") {
@@ -47,7 +35,7 @@ export default function QuestionImageEditor({ imageMode }) {
 
   useEffect(() => {
     let cancelled = false;
-    axios.get(`${API}/question`)
+    staffApi.get("/question")
       .then(res => {
         if (!cancelled) setQuestions(res.data.details || []);
       })
@@ -83,7 +71,7 @@ export default function QuestionImageEditor({ imageMode }) {
 
     let cancelled = false;
     setCountStatus("loading");
-    axios.get(`${API}/questao/${selectedQuestionId}/${statsPath}`)
+    staffApi.get(`/questao/${selectedQuestionId}/${statsPath}`)
       .then(res => {
         if (!cancelled) {
           setResponseCount(res.data.details.total_respostas);
@@ -170,9 +158,10 @@ export default function QuestionImageEditor({ imageMode }) {
             {previewFields.has(field) ? "Ocultar preview" : "Mostrar preview"}
           </button>
           {previewFields.has(field) && (
-            <div
+            <HtmlEnunciado
+              as="div"
               className="min-h-12 overflow-auto rounded border bg-white p-3"
-              dangerouslySetInnerHTML={{ __html: imageReferencesToUrls(value || "") }}
+              html={value || ""}
             />
           )}
         </>
@@ -209,7 +198,7 @@ export default function QuestionImageEditor({ imageMode }) {
     formData.append("file", renamedFile);
 
     try {
-      const res = await axios.post(`${API}/upload_imagem`, formData);
+      const res = await staffApi.post("/upload_imagem", formData);
       if (res.data.message !== "ok") {
         throw new Error(res.data.details || "Falha no upload da imagem.");
       }
@@ -255,7 +244,7 @@ export default function QuestionImageEditor({ imageMode }) {
         }));
       }
 
-      await axios.put(`${API}/question/${question.id}`, payload);
+      await staffApi.put(`/question/${question.id}`, payload);
       setQuestions(current => current.map(item => (
         item.id === question.id ? { ...item, ...question } : item
       )));

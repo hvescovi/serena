@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4999";
+import { staffApi } from "@/app/lib/api";
 
 export default function ListasPage() {
   const [listas, setListas] = useState([]);
@@ -24,7 +22,7 @@ export default function ListasPage() {
   const fetchListas = async () => {
     try {
       setIsLoading(true);
-      const res = await axios.get(`${API}/lista`);
+      const res = await staffApi.get("/lista");
       setListas(res.data.details || []);
       setError("");
     } catch (err) {
@@ -37,7 +35,7 @@ export default function ListasPage() {
 
   const fetchFiltroSugestoes = async () => {
     try {
-      const res = await axios.get(`${API}/lista/filtro/sugestoes`);
+      const res = await staffApi.get("/lista/filtro/sugestoes");
       setFiltroSugestoes(res.data.details || []);
     } catch (err) {
       console.error("Error fetching filter suggestions:", err);
@@ -59,7 +57,7 @@ export default function ListasPage() {
 
     try {
       setIsLoading(true);
-      await axios.post(`${API}/lista`, form);
+      await staffApi.post("/lista", form);
       resetForm();
       setError("");
       fetchListas();
@@ -96,7 +94,7 @@ export default function ListasPage() {
 
     try {
       setIsLoading(true);
-      await axios.put(`${API}/lista/${editId}`, form);
+      await staffApi.put(`/lista/${editId}`, form);
       resetForm();
       setError("");
       fetchListas();
@@ -116,7 +114,7 @@ export default function ListasPage() {
 
     try {
       setIsLoading(true);
-      await axios.delete(`${API}/lista/${id}`);
+      await staffApi.delete(`/lista/${id}`);
       setError("");
       fetchListas();
     } catch (err) {

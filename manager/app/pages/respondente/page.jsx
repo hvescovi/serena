@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
-
-const API = "http://localhost:4999";
+import { staffApi } from "@/app/lib/api";
 
 export default function Respondentes() {
   const [respondentes, setRespondentes] = useState([]);
@@ -20,7 +18,7 @@ export default function Respondentes() {
   // Fetch respondentes
   const fetchRespondentes = async () => {
     try {
-      const res = await axios.get(`${API}/respondente`);
+      const res = await staffApi.get("/respondente");
       setRespondentes(res.data.details || []);
     } catch (error) {
       console.error("Error fetching respondentes:", error);
@@ -35,7 +33,7 @@ export default function Respondentes() {
   // Add new respondente
   const addRespondente = async () => {
     try {
-      await axios.post(`${API}/respondente`, form);
+      await staffApi.post("/respondente", form);
       setForm({
         nome: "",
         email: "",
@@ -62,7 +60,7 @@ export default function Respondentes() {
   // Update respondente
   const updateRespondente = async () => {
     try {
-      await axios.put(`${API}/respondente/${editId}`, form);
+      await staffApi.put(`/respondente/${editId}`, form);
       setIsEditing(false);
       setEditId(null);
       setForm({
@@ -81,7 +79,7 @@ export default function Respondentes() {
   const deleteRespondente = async (id) => {
     if (!window.confirm("Are you sure you want to delete this respondente?")) return;
     try {
-      await axios.delete(`${API}/respondente/${id}`);
+      await staffApi.delete(`/respondente/${id}`);
       fetchRespondentes();
     } catch (error) {
       console.error("Error deleting respondente:", error);

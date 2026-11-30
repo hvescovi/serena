@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
-import { ajustaImagens } from "../../scripts/utils";
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4999";
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
+import { staffApi } from "@/app/lib/api";
 
 export default function QuestionsListaBatchCRUD() {
   const [questions, setQuestions] = useState([]);
@@ -19,8 +17,12 @@ export default function QuestionsListaBatchCRUD() {
 
   // Fetch listas and all questions
   useEffect(() => {
-    axios.get(`${API}/lista`).then(res => setListas(res.data.details));
-    axios.get(`${API}/question`).then(res => setQuestions(res.data.details));
+    staffApi.get("/lista")
+      .then(res => setListas(res.data.details))
+      .catch(error => console.error("Error fetching listas:", error));
+    staffApi.get("/question")
+      .then(res => setQuestions(res.data.details))
+      .catch(error => console.error("Error fetching questions:", error));
   }, []);
 
   // Fetch questions assigned to selected lista
@@ -32,13 +34,15 @@ export default function QuestionsListaBatchCRUD() {
       setSelectedQuestionsToRemove(new Set());
       return;
     }
-    axios.get(`${API}/lista/${selectedLista}/questoes`).then(res => {
-      setListaQuestions(res.data.details);
-      const assignedIds = new Set(res.data.details.map(q => q.id));
-      setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
-      setSelectedQuestionsToAdd(new Set());
-      setSelectedQuestionsToRemove(new Set());
-    });
+    staffApi.get(`/lista/${selectedLista}/questoes`)
+      .then(res => {
+        setListaQuestions(res.data.details);
+        const assignedIds = new Set(res.data.details.map(q => q.id));
+        setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
+        setSelectedQuestionsToAdd(new Set());
+        setSelectedQuestionsToRemove(new Set());
+      })
+      .catch(error => console.error("Error fetching lista questions:", error));
   }, [selectedLista, questions]);
 
   // Handle checkbox for adding questions
@@ -72,12 +76,12 @@ export default function QuestionsListaBatchCRUD() {
     try {
       // Send POST requests for all selected questions
       const addPromises = Array.from(selectedQuestionsToAdd).map(qid =>
-        axios.post(`${API}/lista/${selectedLista}/questao/${qid}`)
+        staffApi.post(`/lista/${selectedLista}/questao/${qid}`)
       );
       await Promise.all(addPromises);
 
       // Refresh questions in lista
-      const res = await axios.get(`${API}/lista/${selectedLista}/questoes`);
+      const res = await staffApi.get(`/lista/${selectedLista}/questoes`);
       setListaQuestions(res.data.details);
       const assignedIds = new Set(res.data.details.map(q => q.id));
       setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
@@ -99,12 +103,12 @@ export default function QuestionsListaBatchCRUD() {
     try {
       // Send DELETE requests for all selected questions
       const removePromises = Array.from(selectedQuestionsToRemove).map(qid =>
-        axios.delete(`${API}/lista/${selectedLista}/questao/${qid}`)
+        staffApi.delete(`/lista/${selectedLista}/questao/${qid}`)
       );
       await Promise.all(removePromises);
 
       // Refresh questions in lista
-      const res = await axios.get(`${API}/lista/${selectedLista}/questoes`);
+      const res = await staffApi.get(`/lista/${selectedLista}/questoes`);
       setListaQuestions(res.data.details);
       const assignedIds = new Set(res.data.details.map(q => q.id));
       setAvailableQuestions(questions.filter(q => !assignedIds.has(q.id)));
@@ -157,7 +161,7 @@ export default function QuestionsListaBatchCRUD() {
                       <span>
                         {q.id})
                         (<b>{q.type}</b>)
-                        <span dangerouslySetInnerHTML={{ __html: ajustaImagens(API, q.enunciado) }} />
+                        <HtmlEnunciado html={q.enunciado} marcarQuestaoAntiga />
                       </span>
 
                       {/* details of the question */}
@@ -230,7 +234,7 @@ export default function QuestionsListaBatchCRUD() {
                       <span>
                         {q.id})
                         (<b>{q.type}</b>)
-                        <span dangerouslySetInnerHTML={{ __html: ajustaImagens(API, q.enunciado) }} />
+                        <HtmlEnunciado html={q.enunciado} marcarQuestaoAntiga />
                       </span>
 
                       {/* details of the question

@@ -1,44 +1,26 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react";
 import Menu from "../../components/Menu";
-
-const BACKEND_PORT = 4999;
-
-function normalizeIp(hostname: string) {
-  if (!hostname) return "localhost";
-  return hostname === "" ? "localhost" : hostname;
-}
-
-function buildBackendUrl(hostname: string, path: string) {
-  return `http://${hostname}:${BACKEND_PORT}${path}`;
-}
-
-function adjustImageUrls(html: string, host: string) {
-  return html.replace(/<img\s+src=/gi, `<img src="http://${host}:${BACKEND_PORT}/imagem/`);
-}
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
+import { getStaffUrl, isApiError, staffApi } from "@/app/lib/api";
 
 export default function CorrigirPage() {
-  const [host, setHost] = useState("localhost");
+  const [backendUrl, setBackendUrl] = useState<string>("");
   const [circleId, setCircleId] = useState<number | null>(null);
+  // TODO: tipar resposta de /exibir_respostas/:circleId
   const [responses, setResponses] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    const hostname = typeof window !== "undefined" ? window.location.hostname : "localhost";
-    setHost(normalizeIp(hostname));
-  }, []);
-
-  useEffect(() => {
-    if (!host) return;
+    setBackendUrl(getStaffUrl());
 
     const fetchActiveCircle = async () => {
       try {
         setLoading(true);
-        const result = await axios.get(buildBackendUrl(host, "/circulo_ativo"));
+        const result = await staffApi.get("/circulo_ativo");
 
         if (result.data?.message === "ok" && result.data?.details?.id != null) {
           setCircleId(result.data.details.id);
@@ -46,14 +28,16 @@ export default function CorrigirPage() {
           setError(result.data?.details || "Não foi possível obter o círculo ativo.");
         }
       } catch (err) {
-        setError("Erro ao obter o círculo ativo do backend.");
+        setError(
+          isApiError(err) ? err.message : "Erro ao obter o círculo ativo do backend."
+        );
       } finally {
         setLoading(false);
       }
     };
 
     fetchActiveCircle();
-  }, [host]);
+  }, []);
 
   const loadResponses = async () => {
     if (!circleId) {
@@ -65,7 +49,7 @@ export default function CorrigirPage() {
       setError(null);
       setMessage(null);
       setLoading(true);
-      const result = await axios.get(buildBackendUrl(host, `/exibir_respostas/${circleId}`));
+      const result = await staffApi.get(`/exibir_respostas/${circleId}`);
 
       if (result.data?.message !== "ok") {
         setError(result.data?.details || "Falha ao obter respostas.");
@@ -73,7 +57,9 @@ export default function CorrigirPage() {
         setResponses(result.data.details || []);
       }
     } catch (err) {
-      setError("Erro ao carregar as respostas. Verifique o backend.");
+      setError(
+        isApiError(err) ? err.message : "Erro ao carregar as respostas. Verifique o backend."
+      );
     } finally {
       setLoading(false);
     }
@@ -84,7 +70,7 @@ export default function CorrigirPage() {
       setError(null);
       setMessage(null);
       setLoading(true);
-      const result = await axios.get(buildBackendUrl(host, "/gerar_recomendacoes_respostas_sem_pontuacao"));
+      const result = await staffApi.get("/gerar_recomendacoes_respostas_sem_pontuacao");
 
       if (result.data?.message !== "ok") {
         setError(result.data?.details || "Falha ao gerar sugestões.");
@@ -92,7 +78,9 @@ export default function CorrigirPage() {
         setMessage(result.data.details || "Sugestões geradas com sucesso.");
       }
     } catch (err) {
-      setError("Erro ao gerar sugestões. Verifique o backend.");
+      setError(
+        isApiError(err) ? err.message : "Erro ao gerar sugestões. Verifique o backend."
+      );
     } finally {
       setLoading(false);
     }
@@ -103,7 +91,7 @@ export default function CorrigirPage() {
       setError(null);
       setMessage(null);
       const payload = { id: idresp, pontuacao };
-      const result = await axios.post(buildBackendUrl(host, "/pontuar_resposta"), payload);
+      const result = await staffApi.post("/pontuar_resposta", payload);
 
       if (result.data?.message !== "ok") {
         setError(result.data?.details || "Falha ao enviar a pontuação.");
@@ -116,10 +104,13 @@ export default function CorrigirPage() {
         setMessage("Pontuação enviada com sucesso.");
       }
     } catch (err) {
-      setError("Erro ao enviar a pontuação. Verifique o backend.");
+      setError(
+        isApiError(err) ? err.message : "Erro ao enviar a pontuação. Verifique o backend."
+      );
     }
   };
 
+  // TODO: tipar objeto de resposta retornado por /exibir_respostas/:circleId
   const renderResponse = (resp: any) => {
     const isMultipleChoice = resp.questao?.type === "multiplaescolha";
     const questionHtml = resp.questao?.enunciado || "Questão sem enunciado";
@@ -129,6 +120,7 @@ export default function CorrigirPage() {
 
     let answerContent: string | null = null;
     if (isMultipleChoice) {
+      // TODO: tipar alternativa
       const selectedAlt = resp.questao?.alternativas?.find((alt: any) => alt.id === rawAnswer);
       answerContent = selectedAlt ? selectedAlt.descricao : rawAnswer;
     }
@@ -143,9 +135,10 @@ export default function CorrigirPage() {
       <div key={resp.id} className="rounded-xl border border-slate-300 bg-white p-4 shadow-sm">
         <div className="mb-3">
           <div className="text-sm text-slate-500">Resposta #{resp.id} — Tipo: {resp.questao?.type || "-"}</div>
-          <div
+          <HtmlEnunciado
+            as="div"
             className="mt-2 rounded bg-slate-50 p-4 text-slate-900"
-            dangerouslySetInnerHTML={{ __html: adjustImageUrls(questionHtml, host) }}
+            html={questionHtml}
           />
         </div>
 
@@ -212,7 +205,7 @@ export default function CorrigirPage() {
               <p className="mt-2 text-sm text-slate-600">
                 Sistema aberto de perguntas Serena · Círculo <strong>{circleId ?? "..."}</strong>
               </p>
-              <p className="text-sm text-slate-500">Conectando ao backend em <strong>{host}:{BACKEND_PORT}</strong></p>
+              <p className="text-sm text-slate-500">Conectando ao backend em <strong>{backendUrl || "..."}</strong></p>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row">

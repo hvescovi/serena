@@ -1,21 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import axios from "axios";
 import Menu from "../../components/Menu";
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4999";
-
-function renderExternalImageReferences(html) {
-  return html.replace(
-    /(<img\b[^>]*?\bsrc\s*=\s*)(?:"([^"]+)"|'([^']+)'|([^\s>]+))/gi,
-    (match, prefix, doubleQuoted, singleQuoted, unquoted) => {
-      const source = doubleQuoted || singleQuoted || unquoted;
-      if (/^(data:|https?:|\/)/i.test(source)) return match;
-      return `${prefix}"${API}/imagem/${encodeURIComponent(source)}"`;
-    }
-  );
-}
+import HtmlEnunciado from "@/app/components/HtmlEnunciado";
+import { staffApi } from "@/app/lib/api";
 
 const initialForm = {
   type: "aberta",
@@ -63,7 +51,7 @@ export default function NewQuestionExternalImagesPage() {
 
     setSaving(true);
     try {
-      const res = await axios.post(`${API}/incluir_questao`, dados, {
+      const res = await staffApi.post("/incluir_questao", dados, {
         headers: { "Content-Type": "application/json" },
       });
       if (res.data.message !== "ok") {
@@ -80,10 +68,6 @@ export default function NewQuestionExternalImagesPage() {
     }
   };
 
-  const preview = (html) => ({
-    __html: renderExternalImageReferences(formatPrompt(html || "")),
-  });
-
   const uploadImage = async () => {
     if (!uploadFile) {
       setUploadStatus("Selecione uma imagem antes de enviar.");
@@ -99,7 +83,7 @@ export default function NewQuestionExternalImagesPage() {
     formData.append("file", renamedFile);
 
     try {
-      const res = await axios.post(`${API}/upload_imagem`, formData);
+      const res = await staffApi.post("/upload_imagem", formData);
       if (res.data.message !== "ok") {
         throw new Error(res.data.details || "Não foi possível enviar a imagem.");
       }
@@ -165,9 +149,10 @@ export default function NewQuestionExternalImagesPage() {
             placeholder={'Enunciado... <img src=figura.png>'}
           />
           <h2 className="font-semibold">Preview do enunciado</h2>
-          <div
+          <HtmlEnunciado
+            as="div"
             className="min-h-12 overflow-auto rounded border bg-white p-3"
-            dangerouslySetInnerHTML={preview(form.enunciado)}
+            html={formatPrompt(form.enunciado || "")}
           />
         </section>
 
@@ -239,11 +224,11 @@ export default function NewQuestionExternalImagesPage() {
                 return (
                   <div key={index}>
                     {correct && <strong>(CERTA) </strong>}
-                    <span dangerouslySetInnerHTML={preview(html)} />
+                    <HtmlEnunciado html={formatPrompt(html || "")} />
                   </div>
                 );
               })
-              : <div dangerouslySetInnerHTML={preview(form.resposta)} />}
+              : <HtmlEnunciado as="div" html={formatPrompt(form.resposta || "")} />}
           </div>
         </section>
 
