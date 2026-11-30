@@ -6,9 +6,26 @@ import Menu from "../../components/Menu";
 
 const API = "http://localhost:4999";
 
+interface CircleForm {
+  nome: string;
+  data: string;
+  filtro_respondente: string;
+  ativo: string;
+  maximo_questoes: number;
+  autor: string;
+  senha: string;
+  n_reservas: number;
+  // TODO: tipar estrutura de questoes retornada por /list/Circulo
+  questoes: any[];
+}
+
+interface Circle extends CircleForm {
+  id: number;
+}
+
 export default function Circles() {
-  const [circles, setCircles] = useState([]);
-  const [form, setForm] = useState({
+  const [circles, setCircles] = useState<Circle[]>([]);
+  const [form, setForm] = useState<CircleForm>({
     nome: "",
     data: "",
     filtro_respondente: "",
@@ -20,8 +37,8 @@ export default function Circles() {
     questoes: []
   });
   const [isEditing, setIsEditing] = useState(false);
-  const [editId, setEditId] = useState(null);
-  const firstFieldRef = useRef(null);
+  const [editId, setEditId] = useState<number | null>(null);
+  const firstFieldRef = useRef<HTMLInputElement>(null);
 
   // Fetch circles
   const fetchCircles = async () => {
@@ -51,7 +68,7 @@ export default function Circles() {
   };
 
   // Edit circle
-  const editCircle = (circle) => {
+  const editCircle = (circle: Circle) => {
     setForm({ ...circle });
     setIsEditing(true);
     setEditId(circle.id);
@@ -80,7 +97,7 @@ export default function Circles() {
   };
 
   // Delete circle
-  const deleteCircle = async (nome) => {
+  const deleteCircle = async (nome: string) => {
     await axios.delete(`${API}/delete/Circulo/${nome}`);
     fetchCircles();
   };
